@@ -32,9 +32,11 @@ def read_docx(file_path):
                 
     return '\n'.join(full_text)
 
-def generate_summary(text):
+def generate_summary(text, file_name=None):
     """Uses OpenAI API to summarize the text based on specific headers."""
     client = OpenAI() # Assumes OPENAI_API_KEY is in environment
+    resolved_file_name = os.path.basename(str(file_name).strip()) if file_name else "sop_document.docx"
+    file_name = resolved_file_name
 
     system_prompt = """
 You are an expert payroll processor and technical writer. 
@@ -69,7 +71,13 @@ Ensure the output is strictly in JSON format. Do not copy and paste exact text f
 
     try:
         from core.universal_token_monitor import track_usage as _tm
-        _tm(response.usage, model="gpt-4o", poc_name="SOP SUMMARIZER")
+        _tm(
+            response.usage,
+            model="gpt-4o",
+            poc_name="SOP SUMMARIZER",
+            file_name=resolved_file_name,
+            step_name="sop_summarization",
+        )
     except ImportError:
         pass
 

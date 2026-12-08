@@ -74,6 +74,12 @@ def summarize_document(
     template_html = BASE_DIR / "input" / "template.html"
     
     try:
+        try:
+            from core.universal_token_monitor import start_file_session as _start_tok_session
+            _start_tok_session(file_name=file.filename or "sop_document.docx", poc_name="SOP SUMMARIZER")
+        except Exception:
+            pass
+
         with open(temp_docx_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
             
@@ -85,7 +91,7 @@ def summarize_document(
             f.write(document_text)
         
         # 2. Generate Summary via OpenAI
-        summary_data = generate_summary(document_text)
+        summary_data = generate_summary(document_text, file_name=file.filename or "sop_document.docx")
         
         # 3. Save as JSON, TXT, DOCX, and HTML
         save_as_json(summary_data, str(output_json_path))
@@ -178,6 +184,11 @@ def summarize_document(
         raise e
         
     finally:
+        try:
+            from core.universal_token_monitor import clear_context as _clear_tok_ctx
+            _clear_tok_ctx()
+        except Exception:
+            pass
         if temp_docx_path.exists():
             try:
                 os.remove(temp_docx_path)
