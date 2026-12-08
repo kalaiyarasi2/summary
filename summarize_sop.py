@@ -60,7 +60,7 @@ Ensure the output is strictly in JSON format. Do not copy and paste exact text f
 """
 
     response = client.chat.completions.create(
-        model="gpt-4o", # You can change this to gpt-3.5-turbo if needed
+        model="gpt-5.6-terra", # You can change this to gpt-3.5-turbo if needed
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"Here is the SOP document text:\n\n{text}"}
@@ -73,7 +73,7 @@ Ensure the output is strictly in JSON format. Do not copy and paste exact text f
         from core.universal_token_monitor import track_usage as _tm
         _tm(
             response.usage,
-            model="gpt-4o",
+            model="gpt-5.6-terra",
             poc_name="SOP SUMMARIZER",
             file_name=resolved_file_name,
             step_name="sop_summarization",
